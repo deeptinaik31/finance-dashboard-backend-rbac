@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --radius: 0.5rem;
+}
+
+/* 
+ * PROJECT COLOR SCHEME (Tailwind Classes)
+ * ========================================
+ * Read this to maintain color consistency when editing!
+ * 
+ * Primary: lime-400 (buttons, links, active states)
+ * Secondary: indigo-800 (secondary buttons, badges)
+ * Accent: green-500 (highlights, hover states, accents)
+ * 
+ * Backgrounds:
+ *   - Main: bg-white
+ *   - Cards: bg-white
+ *   - Muted: bg-gray-100
+ * 
+ * Text:
+ *   - Main: text-gray-900
+ *   - Muted: text-gray-500
+ *   - On Primary: text-gray-900
+ * 
+ * Borders: border-gray-200
+ * Destructive: bg-red-500 text-white
+ * 
+ * Mode: Light
+ */
+
+/* Hide Next.js error overlay portal */
+nextjs-portal {
+  display: none !important;
+}
+

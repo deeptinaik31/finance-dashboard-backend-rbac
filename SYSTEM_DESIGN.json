@@ -1,0 +1,261 @@
+{
+  "summary": "A robust full-stack finance dashboard demonstrating role-based access control, financial record management, and aggregated analytics using Next.js 15, MongoDB, and Tailwind CSS.",
+  "designSeed": "finance-rbac-dashboard",
+  "projectType": "full-stack",
+  "needsAuth": true,
+  "authReasoning": "The core requirement of this project is Role-Based Access Control (RBAC) with Admin, Analyst, and Viewer roles. Authentication is mandatory to identify users, enforce permissions, and secure financial data.",
+  "features": [
+    "User authentication and session management",
+    "Role-Based Access Control (Admin, Analyst, Viewer)",
+    "User management (Admin only: create, update, manage status)",
+    "Financial record CRUD operations (Admin only for write, all for read)",
+    "Advanced filtering and pagination for transactions",
+    "Dashboard analytics APIs (totals, trends, category breakdowns)",
+    "Input validation and robust API error handling"
+  ],
+  "layoutStyle": "Sidebar + Content layout. A fixed left sidebar contains navigation tailored to the user's role, while the main content area scrolls independently. Clean, data-heavy layout optimized for tables and charts.",
+  "colorMood": "Professional, clean, and data-focused with high-contrast minimalist black/white and a vibrant accent for primary actions and positive financial indicators.",
+  "primaryColor": "#B1D822",
+  "colorPalette": [
+    "#3D2595",
+    "#4225AF",
+    "#22D537",
+    "#22DB8A",
+    "#23DCDF"
+  ],
+  "animationStyle": "Subtle and responsive. Focus on micro-interactions for data tables (row highlights) and smooth transitions for modal dialogs and chart rendering.",
+  "uiPrompt": "Create premium, data-dense interfaces with clear visual hierarchy. All cards MUST use 'bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300'. Primary buttons should stand out with 'bg-[#B1D822] text-black font-medium px-6 py-2.5 rounded-xl shadow-sm shadow-[#B1D822]/25 hover:shadow-md hover:-translate-y-0.5 transition-all'. Input fields require clear focus states: 'border border-gray-300 rounded-lg px-4 py-2 focus:border-[#B1D822] focus:ring-2 focus:ring-[#B1D822]/20 outline-none'. Use accent borders for key metrics: 'border-l-4 border-[#B1D822] pl-4'. Tables must be enclosed in 'border border-gray-200 rounded-xl overflow-hidden' with 'divide-y divide-gray-100' and 'hover:bg-gray-50' on rows.",
+  "models": [
+    {
+      "name": "User",
+      "file": "src/models/User.ts",
+      "fields": [
+        "name: String",
+        "email: String",
+        "passwordHash: String",
+        "role: String (Enum: 'admin', 'analyst', 'viewer')",
+        "status: String (Enum: 'active', 'inactive')"
+      ]
+    },
+    {
+      "name": "Transaction",
+      "file": "src/models/Transaction.ts",
+      "fields": [
+        "amount: Number",
+        "type: String (Enum: 'income', 'expense')",
+        "category: String",
+        "date: Date",
+        "notes: String",
+        "createdBy: ObjectId (Ref: User)"
+      ]
+    }
+  ],
+  "apiRoutes": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "file": "src/app/api/auth/login/route.ts",
+      "description": "Authenticates user and returns session token/cookie"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/register",
+      "file": "src/app/api/auth/register/route.ts",
+      "description": "Registers a new user (default role: viewer)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "file": "src/app/api/auth/me/route.ts",
+      "description": "Returns current authenticated user profile and role"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "file": "src/app/api/auth/logout/route.ts",
+      "description": "Clears user session"
+    },
+    {
+      "method": "GET|POST",
+      "path": "/api/transactions",
+      "file": "src/app/api/transactions/route.ts",
+      "description": "GET lists transactions with filters/pagination. POST creates a new transaction (Admin only)."
+    },
+    {
+      "method": "GET|PUT|DELETE",
+      "path": "/api/transactions/[id]",
+      "file": "src/app/api/transactions/[id]/route.ts",
+      "description": "Manages a specific transaction. PUT/DELETE restricted to Admin."
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard/summary",
+      "file": "src/app/api/dashboard/summary/route.ts",
+      "description": "Returns aggregated analytics: total income, expenses, net balance, and category breakdowns."
+    },
+    {
+      "method": "GET|POST",
+      "path": "/api/users",
+      "file": "src/app/api/users/route.ts",
+      "description": "Admin only. Lists all users or creates a new user with specific role."
+    },
+    {
+      "method": "PUT|DELETE",
+      "path": "/api/users/[id]",
+      "file": "src/app/api/users/[id]/route.ts",
+      "description": "Admin only. Updates user role/status or removes user."
+    }
+  ],
+  "pages": [
+    {
+      "path": "/",
+      "file": "src/app/page.tsx",
+      "description": "Public landing page explaining the finance dashboard capabilities",
+      "crud": [
+        "read"
+      ],
+      "usesApi": [],
+      "isProtected": false,
+      "requiredRole": null
+    },
+    {
+      "path": "/login",
+      "file": "src/app/login/page.tsx",
+      "description": "User login page",
+      "crud": [
+        "create"
+      ],
+      "usesApi": [
+        "/api/auth/login"
+      ],
+      "isProtected": false,
+      "requiredRole": null
+    },
+    {
+      "path": "/dashboard",
+      "file": "src/app/dashboard/page.tsx",
+      "description": "Main analytics dashboard showing summaries and charts",
+      "crud": [
+        "read"
+      ],
+      "usesApi": [
+        "/api/dashboard/summary",
+        "/api/transactions"
+      ],
+      "isProtected": true,
+      "requiredRole": "user"
+    },
+    {
+      "path": "/transactions",
+      "file": "src/app/transactions/page.tsx",
+      "description": "List of all financial records with filtering. Includes modals for Admin to create/edit/delete.",
+      "crud": [
+        "create",
+        "read",
+        "update",
+        "delete"
+      ],
+      "usesApi": [
+        "/api/transactions",
+        "/api/transactions/[id]"
+      ],
+      "isProtected": true,
+      "requiredRole": "user"
+    },
+    {
+      "path": "/users",
+      "file": "src/app/users/page.tsx",
+      "description": "User management interface for Admins to assign roles and manage access.",
+      "crud": [
+        "create",
+        "read",
+        "update",
+        "delete"
+      ],
+      "usesApi": [
+        "/api/users",
+        "/api/users/[id]"
+      ],
+      "isProtected": true,
+      "requiredRole": "admin"
+    }
+  ],
+  "authSystem": {
+    "provider": "src/contexts/AuthContext.tsx",
+    "hook": "src/hooks/useAuth.ts",
+    "middleware": "src/middleware.ts",
+    "protectedWrapper": "src/components/ProtectedRoute.tsx"
+  },
+  "components": [
+    {
+      "name": "Sidebar",
+      "file": "src/components/Sidebar.tsx",
+      "description": "Navigation sidebar that adapts links based on user role",
+      "usesApi": [
+        "/api/auth/me",
+        "/api/auth/logout"
+      ]
+    },
+    {
+      "name": "MetricCard",
+      "file": "src/components/MetricCard.tsx",
+      "description": "Dashboard widget for displaying single aggregated metrics like Total Income",
+      "usesApi": []
+    },
+    {
+      "name": "TransactionForm",
+      "file": "src/components/TransactionForm.tsx",
+      "description": "Form for creating or editing transactions (Admin only)",
+      "usesApi": [
+        "/api/transactions",
+        "/api/transactions/[id]"
+      ]
+    },
+    {
+      "name": "RoleBadge",
+      "file": "src/components/RoleBadge.tsx",
+      "description": "Visual indicator for user roles (Admin, Analyst, Viewer)",
+      "usesApi": []
+    }
+  ],
+  "contentAreas": [
+    {
+      "order": 1,
+      "name": "Hero Section",
+      "description": "Headline introducing the Enterprise Finance Dashboard, subheadline emphasizing secure RBAC, and a CTA to login."
+    },
+    {
+      "order": 2,
+      "name": "Role Capabilities",
+      "description": "Three-column grid explaining the distinct permissions for Admins, Analysts, and Viewers."
+    },
+    {
+      "order": 3,
+      "name": "Analytics Preview",
+      "description": "Mockup image/component showing the beautiful, data-dense dashboard summaries and charts."
+    },
+    {
+      "order": 4,
+      "name": "Security & Architecture",
+      "description": "Section highlighting the robust backend design, data validation, and secure API endpoints."
+    }
+  ],
+  "tailwindColors": {
+    "primary": "lime-400",
+    "primaryForeground": "gray-900",
+    "secondary": "indigo-800",
+    "secondaryForeground": "gray-900",
+    "accent": "green-500",
+    "accentForeground": "white",
+    "background": "white",
+    "foreground": "gray-900",
+    "muted": "gray-100",
+    "mutedForeground": "gray-500",
+    "card": "white",
+    "cardForeground": "gray-900",
+    "border": "gray-200",
+    "destructive": "red-500",
+    "destructiveForeground": "white",
+    "isDark": false
+  }
+}
